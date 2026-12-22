@@ -22,10 +22,16 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      # Works whether the project is in the repository root or in CalendarWatchFace/
+      # If only a zip was uploaded to the repository, unpack it first
+      - name: Unpack
+        run: |
+          if [ -z "$(find . -name settings.gradle.kts)" ]; then
+            for z in *.zip; do unzip -o "$z"; done
+          fi
+
       - name: Build
         run: |
-          [ -f settings.gradle.kts ] || cd CalendarWatchFace
+          cd "$(dirname "$(find . -name settings.gradle.kts | head -n 1)")"
           gradle assembleDebug --no-daemon
 
       - name: Collect APKs
